@@ -1,206 +1,676 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>二年级口算练习</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: linear-gradient(135deg, #e0f7fa, #f1f8e9);
-      min-height: 100vh;
-      padding: 20px;
-      color: #333;
-    }
-    .container {
-      max-width: 480px;
-      margin: 0 auto;
-    }
-    .title {
-      text-align: center;
-      font-size: 28px;
-      font-weight: bold;
-      margin: 20px 0 8px;
-      color: #2e7d32;
-    }
-    .subtitle {
-      text-align: center;
-      color: #666;
-      margin-bottom: 30px;
-      font-size: 15px;
-    }
-    .card {
-      background: white;
-      border-radius: 20px;
-      padding: 30px 20px;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
-      margin-bottom: 20px;
-    }
-    .btn {
-      display: block;
-      width: 100%;
-      padding: 16px;
-      margin: 12px 0;
-      font-size: 18px;
-      border: none;
-      border-radius: 50px;
-      color: white;
-      background: #4CAF50;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn.orange { background: #FF9800; }
-    .btn.blue { background: #2196F3; }
-    .score-bar {
-      display: flex;
-      justify-content: space-between;
-      font-size: 15px;
-      color: #666;
-      margin-bottom: 25px;
-    }
-    .question {
-      font-size: 42px;
-      font-weight: bold;
-      text-align: center;
-      margin: 30px 0;
-      letter-spacing: 2px;
-    }
-    input {
-      width: 100%;
-      height: 60px;
-      font-size: 28px;
-      text-align: center;
-      border: 3px solid #4CAF50;
-      border-radius: 16px;
-      outline: none;
-      margin-bottom: 20px;
-    }
-    .result {
-      text-align: center;
-      font-size: 20px;
-      font-weight: bold;
-      margin-top: 20px;
-      min-height: 30px;
-    }
-    .correct { color: #4CAF50; }
-    .wrong { color: #f44336; }
-    .hidden { display: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小学二年级趣味学习乐园</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Microsoft YaHei",Arial,sans-serif;
+  background:linear-gradient(135deg,#e8f5ff,#fff3e8);
+  color:#26344a;
+}
+.container{max-width:1050px;margin:auto;padding:20px}
+header{text-align:center;padding:20px 10px}
+header h1{font-size:32px;color:#3158a5;margin:5px}
+header p{color:#71809a;margin:8px}
+.nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:15px 0 25px}
+.nav button{
+  border:0;border-radius:15px;padding:13px 25px;
+  font-size:17px;font-weight:bold;cursor:pointer;
+  background:white;color:#41516b;
+  box-shadow:0 4px 12px #9eb5d533;
+}
+.nav button.active{background:#4779e6;color:white}
+.panel{
+  display:none;background:white;border-radius:22px;
+  padding:25px;box-shadow:0 8px 25px #8ba4c522;
+  min-height:450px;
+}
+.panel.active{display:block}
+h2{margin-top:0;color:#3158a5}
+.subtitle{color:#71809a;margin-top:-8px}
+.info-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:15px 0}
+.pill{background:#edf3ff;border-radius:20px;padding:8px 14px;color:#4565a5;font-weight:bold}
+.progress{height:12px;background:#e9eef7;border-radius:20px;overflow:hidden;margin:12px 0 20px}
+.progress-bar{height:100%;background:#59c69b;width:0%;transition:.3s}
+.question{
+  background:#f5f8ff;border-radius:18px;padding:22px;
+  text-align:center;margin:15px 0;
+}
+.question h3{font-size:23px;margin:8px 0 15px}
+.big-emoji{font-size:64px;margin:12px}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.option{
+  border:2px solid #dce6f7;background:white;border-radius:14px;
+  padding:15px 10px;font-size:18px;cursor:pointer;
+  transition:.15s;
+}
+.option:hover{border-color:#6c91e8;background:#f1f5ff}
+.option:disabled{cursor:default;opacity:1}
+.option.correct{background:#e3f8ec;border-color:#42b77a;color:#167446}
+.option.wrong{background:#fff0ed;border-color:#e88b7e;color:#b4473a}
+.action{
+  border:0;border-radius:13px;padding:12px 22px;
+  font-size:16px;font-weight:bold;cursor:pointer;
+  background:#4779e6;color:white;margin:5px;
+}
+.action.secondary{background:#eaf0fc;color:#4263a5}
+.action.green{background:#38ad7b}
+.action.orange{background:#f0a34a}
+.action:disabled{opacity:.45;cursor:not-allowed}
+.feedback{min-height:35px;font-size:17px;font-weight:bold;margin:12px 0}
+.good{color:#15945d}.bad{color:#d45a4b}
+input.answer{
+  width:min(100%,350px);padding:14px;border:2px solid #cbd8ef;
+  border-radius:12px;font-size:20px;text-align:center;
+}
+.word-card{
+  background:linear-gradient(135deg,#edf5ff,#f4efff);
+  border-radius:20px;padding:25px;margin:15px auto;max-width:500px;
+}
+.word-card .emoji{font-size:65px}
+.word-card .english{font-size:34px;font-weight:bold;color:#3158a5;margin:10px}
+.word-card .chinese{font-size:22px;color:#52627a}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0}
+.chip{background:#eaf0ff;border:1px solid #b9c9ec;border-radius:10px;padding:10px 14px;font-size:17px;cursor:pointer}
+.chip.selected{background:#d8f5e5;border-color:#54b889}
+.chip:disabled{opacity:.4;cursor:default}
+.footer-actions{text-align:center;margin-top:20px}
+.small{font-size:14px;color:#8290a5}
+@media(max-width:600px){
+  .container{padding:12px}
+  header h1{font-size:25px}
+  .panel{padding:17px}
+  .options{grid-template-columns:1fr}
+  .nav button{flex:1;padding:12px 8px;font-size:15px}
+  .question h3{font-size:20px}
+}
+</style>
 </head>
 <body>
-  <div class="container">
-    <!-- 首页 -->
-    <div id="home">
-      <div class="title">二年级口算练习</div>
-      <div class="subtitle">每天练一练，越练越聪明！</div>
-      <div class="card">
-        <button class="btn" onclick="start('add')">加法练习</button>
-        <button class="btn" onclick="start('sub')">减法练习</button>
-        <button class="btn" onclick="start('mix')">加减混合</button>
-        <button class="btn orange" onclick="start('all')">综合练习（20题）</button>
-      </div>
-    </div>
+<div class="container">
+<header>
+  <h1>🌈 趣味学习乐园</h1>
+  <p>每天进步一点点，学习也可以很好玩！</p>
+</header>
 
-    <!-- 练习页 -->
-    <div id="practice" class="hidden">
-      <div class="card">
-        <div class="score-bar">
-          <span>第 <span id="current">1</span> 题 / 共 <span id="total">20</span> 题</span>
-          <span>得分：<span id="score">0</span></span>
-        </div>
-        <div class="question" id="question">加载中...</div>
-        <input type="number" id="answer" placeholder="请输入答案" inputmode="numeric">
-        <button class="btn" onclick="check()">提交答案</button>
-        <div class="result" id="result"></div>
-      </div>
-      <button class="btn blue" onclick="backHome()" style="margin-top:15px;">返回首页</button>
-    </div>
+<nav class="nav">
+  <button class="active" data-page="math">🔢 数学口算</button>
+  <button data-page="english">🔤 英语乐园</button>
+  <button data-page="puzzle">🧩 益智游戏</button>
+</nav>
+
+<!-- 数学 -->
+<section class="panel active" id="math">
+  <h2>🔢 数学口算挑战</h2>
+  <p class="subtitle">100以内加减法 · 10以内乘法 · 共30道题</p>
+  <div class="info-row">
+    <span class="pill" id="mathProgress">第 1 / 30 题</span>
+    <span class="pill" id="mathScore">⭐ 得分：0</span>
   </div>
+  <div class="progress"><div class="progress-bar" id="mathBar"></div></div>
+  <div class="question">
+    <h3 id="mathQuestion">准备好了吗？</h3>
+    <input class="answer" id="mathInput" type="number" placeholder="输入答案">
+    <div class="feedback" id="mathFeedback"></div>
+    <button class="action" id="mathCheck">提交答案</button>
+    <button class="action green" id="mathNext" style="display:none">下一题 →</button>
+  </div>
+  <div class="footer-actions">
+    <button class="action secondary" onclick="resetMath()">🔄 重新开始30题</button>
+  </div>
+</section>
 
-  <script>
-    let type = 'mix';
-    let current = 1;
-    let total = 20;
-    let score = 0;
-    let correctAnswer = 0;
+<!-- 英语 -->
+<section class="panel" id="english">
+  <h2>🔤 英语综合学习乐园</h2>
+  <p class="subtitle">单词、句子、听力、拼写、看图学习，每次都有新内容！</p>
+  <div class="info-row">
+    <span class="pill" id="englishProgress">第 1 / 10 题</span>
+    <span class="pill" id="englishScore">⭐ 得分：0</span>
+    <span class="pill" id="englishTopic">今日主题：随机学习</span>
+  </div>
+  <div class="progress"><div class="progress-bar" id="englishBar"></div></div>
+  <div id="englishContent"></div>
+  <div class="footer-actions">
+    <button class="action orange" onclick="newEnglishSet()">🎲 换一组新内容</button>
+  </div>
+  <p class="small" style="text-align:center">提示：点击 🔊 可以听英语发音。发音功能取决于当前浏览器和设备的语音支持。</p>
+</section>
 
-    function $(id) { return document.getElementById(id); }
+<!-- 益智 -->
+<section class="panel" id="puzzle">
+  <h2>🧩 益智思维训练</h2>
+  <p class="subtitle">动动脑筋，发现规律，挑战思维！</p>
+  <div class="info-row">
+    <span class="pill" id="puzzleType">数字规律</span>
+    <span class="pill" id="puzzleCount">挑战次数：0</span>
+  </div>
+  <div class="question">
+    <div class="big-emoji" id="puzzleEmoji">🧠</div>
+    <h3 id="puzzleQuestion"></h3>
+    <div class="options" id="puzzleOptions"></div>
+    <div class="feedback" id="puzzleFeedback"></div>
+    <button class="action green" id="puzzleNext" onclick="newPuzzle()">换一道题 →</button>
+  </div>
+</section>
+</div>
 
-    function start(t) {
-      type = t;
-      current = 1;
-      score = 0;
-      total = 20;
-      $('home').classList.add('hidden');
-      $('practice').classList.remove('hidden');
-      $('score').innerText = 0;
-      $('current').innerText = 1;
-      generate();
-      $('answer').focus();
+<script>
+// -------------------- 页面切换 --------------------
+document.querySelectorAll(".nav button").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    button.classList.add("active");
+    document.getElementById(button.dataset.page).classList.add("active");
+  });
+});
+
+// -------------------- 通用工具 --------------------
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function speak(text){
+  if(!("speechSynthesis" in window)){
+    alert("当前浏览器暂不支持英语语音播放。");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang="en-US";
+  utterance.rate=0.82;
+  window.speechSynthesis.speak(utterance);
+}
+
+// -------------------- 数学游戏 --------------------
+let mathQuestions=[],mathIndex=0,mathScore=0,mathLocked=false;
+
+function makeMathQuestions(){
+  const questions=[];
+  // 10道100以内加法
+  for(let i=0;i<10;i++){
+    let a=Math.floor(Math.random()*90)+1;
+    let b=Math.floor(Math.random()*(100-a))+1;
+    questions.push({a,b,op:"+",answer:a+b});
+  }
+  // 10道100以内减法
+  for(let i=0;i<10;i++){
+    let a=Math.floor(Math.random()*90)+10;
+    let b=Math.floor(Math.random()*a)+1;
+    questions.push({a,b,op:"−",answer:a-b});
+  }
+  // 10道10以内乘法
+  for(let i=0;i<10;i++){
+    let a=Math.floor(Math.random()*9)+1;
+    let b=Math.floor(Math.random()*9)+1;
+    questions.push({a,b,op:"×",answer:a*b});
+  }
+  return shuffle(questions);
+}
+function resetMath(){
+  mathQuestions=makeMathQuestions();
+  mathIndex=0;mathScore=0;mathLocked=false;
+  document.getElementById("mathInput").style.display="inline-block";
+  document.getElementById("mathCheck").style.display="inline-block";
+  document.getElementById("mathNext").style.display="none";
+  showMathQuestion();
+}
+function showMathQuestion(){
+  if(mathIndex>=mathQuestions.length){
+    document.getElementById("mathQuestion").textContent="🎉 太棒了！30道题全部完成！";
+    document.getElementById("mathInput").style.display="none";
+    document.getElementById("mathCheck").style.display="none";
+    document.getElementById("mathNext").style.display="none";
+    document.getElementById("mathFeedback").innerHTML=
+      `<span class="good">最终得分：${mathScore} / 30</span>`;
+    document.getElementById("mathProgress").textContent="挑战完成";
+    document.getElementById("mathBar").style.width="100%";
+    return;
+  }
+  const q=mathQuestions[mathIndex];
+  document.getElementById("mathQuestion").textContent=`${q.a} ${q.op} ${q.b} = ?`;
+  document.getElementById("mathProgress").textContent=`第 ${mathIndex+1} / 30 题`;
+  document.getElementById("mathScore").textContent=`⭐ 得分：${mathScore}`;
+  document.getElementById("mathBar").style.width=`${mathIndex/30*100}%`;
+  document.getElementById("mathInput").value="";
+  document.getElementById("mathInput").disabled=false;
+  document.getElementById("mathFeedback").textContent="";
+  document.getElementById("mathCheck").style.display="inline-block";
+  document.getElementById("mathNext").style.display="none";
+  mathLocked=false;
+  document.getElementById("mathInput").focus();
+}
+function checkMath(){
+  if(mathLocked)return;
+  const input=document.getElementById("mathInput");
+  if(input.value.trim()===""){alert("请先输入答案哦！");return}
+  const answer=Number(input.value);
+  const correct=mathQuestions[mathIndex].answer;
+  mathLocked=true;
+  input.disabled=true;
+  if(answer===correct){
+    mathScore++;
+    document.getElementById("mathFeedback").innerHTML='<span class="good">🎉 回答正确！真棒！</span>';
+  }else{
+    document.getElementById("mathFeedback").innerHTML=`<span class="bad">再接再厉！正确答案是 ${correct}</span>`;
+  }
+  document.getElementById("mathScore").textContent=`⭐ 得分：${mathScore}`;
+  document.getElementById("mathCheck").style.display="none";
+  document.getElementById("mathNext").style.display="inline-block";
+}
+function nextMath(){
+  if(!mathLocked)return;
+  mathIndex++;
+  showMathQuestion();
+}
+document.getElementById("mathCheck").addEventListener("click",checkMath);
+document.getElementById("mathNext").addEventListener("click",nextMath);
+document.getElementById("mathInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){
+    if(mathLocked)nextMath();else checkMath();
+  }
+});
+
+// -------------------- 英语学习内容库 --------------------
+// 词汇按主题分类。每次生成题目时随机抽取不同主题和内容。
+const vocabulary=[
+  {w:"apple",c:"苹果",e:"🍎",t:"食物"},
+  {w:"banana",c:"香蕉",e:"🍌",t:"食物"},
+  {w:"orange",c:"橙子",e:"🍊",t:"食物"},
+  {w:"bread",c:"面包",e:"🍞",t:"食物"},
+  {w:"milk",c:"牛奶",e:"🥛",t:"食物"},
+  {w:"cake",c:"蛋糕",e:"🍰",t:"食物"},
+  {w:"rice",c:"米饭",e:"🍚",t:"食物"},
+  {w:"egg",c:"鸡蛋",e:"🥚",t:"食物"},
+  {w:"cat",c:"猫",e:"🐱",t:"动物"},
+  {w:"dog",c:"狗",e:"🐶",t:"动物"},
+  {w:"rabbit",c:"兔子",e:"🐰",t:"动物"},
+  {w:"bird",c:"鸟",e:"🐦",t:"动物"},
+  {w:"fish",c:"鱼",e:"🐟",t:"动物"},
+  {w:"monkey",c:"猴子",e:"🐵",t:"动物"},
+  {w:"panda",c:"熊猫",e:"🐼",t:"动物"},
+  {w:"tiger",c:"老虎",e:"🐯",t:"动物"},
+  {w:"elephant",c:"大象",e:"🐘",t:"动物"},
+  {w:"lion",c:"狮子",e:"🦁",t:"动物"},
+  {w:"red",c:"红色",e:"🟥",t:"颜色"},
+  {w:"blue",c:"蓝色",e:"🟦",t:"颜色"},
+  {w:"green",c:"绿色",e:"🟩",t:"颜色"},
+  {w:"yellow",c:"黄色",e:"🟨",t:"颜色"},
+  {w:"black",c:"黑色",e:"⬛",t:"颜色"},
+  {w:"white",c:"白色",e:"⬜",t:"颜色"},
+  {w:"book",c:"书",e:"📘",t:"学校"},
+  {w:"pencil",c:"铅笔",e:"✏️",t:"学校"},
+  {w:"school",c:"学校",e:"🏫",t:"学校"},
+  {w:"teacher",c:"老师",e:"👩‍🏫",t:"学校"},
+  {w:"bag",c:"书包",e:"🎒",t:"学校"},
+  {w:"ruler",c:"尺子",e:"📏",t:"学校"},
+  {w:"desk",c:"书桌",e:"🪑",t:"学校"},
+  {w:"family",c:"家庭",e:"👨‍👩‍👧",t:"家庭"},
+  {w:"mother",c:"妈妈",e:"👩",t:"家庭"},
+  {w:"father",c:"爸爸",e:"👨",t:"家庭"},
+  {w:"sister",c:"姐妹",e:"👧",t:"家庭"},
+  {w:"brother",c:"兄弟",e:"👦",t:"家庭"},
+  {w:"happy",c:"快乐的",e:"😊",t:"感受"},
+  {w:"sad",c:"难过的",e:"😢",t:"感受"},
+  {w:"tired",c:"疲倦的",e:"😴",t:"感受"},
+  {w:"big",c:"大的",e:"🐘",t:"形容词"},
+  {w:"small",c:"小的",e:"🐭",t:"形容词"},
+  {w:"beautiful",c:"漂亮的",e:"🌸",t:"形容词"},
+  {w:"sun",c:"太阳",e:"☀️",t:"自然"},
+  {w:"moon",c:"月亮",e:"🌙",t:"自然"},
+  {w:"star",c:"星星",e:"⭐",t:"自然"},
+  {w:"rain",c:"雨",e:"🌧️",t:"自然"},
+  {w:"tree",c:"树",e:"🌳",t:"自然"},
+  {w:"flower",c:"花",e:"🌷",t:"自然"},
+  {w:"water",c:"水",e:"💧",t:"日常"},
+  {w:"house",c:"房子",e:"🏠",t:"日常"},
+  {w:"car",c:"汽车",e:"🚗",t:"日常"},
+  {w:"clock",c:"钟",e:"🕒",t:"日常"},
+  {w:"morning",c:"早晨",e:"🌅",t:"时间"},
+  {w:"night",c:"夜晚",e:"🌃",t:"时间"},
+  {w:"today",c:"今天",e:"📅",t:"时间"},
+  {w:"friend",c:"朋友",e:"🤝",t:"人物"},
+  {w:"doctor",c:"医生",e:"🧑‍⚕️",t:"人物"},
+  {w:"farmer",c:"农民",e:"👨‍🌾",t:"人物"},
+  {w:"swim",c:"游泳",e:"🏊",t:"动作"},
+  {w:"run",c:"跑步",e:"🏃",t:"动作"},
+  {w:"read",c:"阅读",e:"📖",t:"动作"},
+  {w:"sing",c:"唱歌",e:"🎤",t:"动作"},
+  {w:"dance",c:"跳舞",e:"💃",t:"动作"}
+];
+
+const sentences=[
+  {en:"Good morning!",cn:"早上好！",words:["Good","morning!"]},
+  {en:"How are you?",cn:"你好吗？",words:["How","are","you?"]},
+  {en:"I am happy.",cn:"我很开心。",words:["I","am","happy."]},
+  {en:"I like apples.",cn:"我喜欢苹果。",words:["I","like","apples."]},
+  {en:"This is my book.",cn:"这是我的书。",words:["This","is","my","book."]},
+  {en:"I can swim.",cn:"我会游泳。",words:["I","can","swim."]},
+  {en:"Thank you!",cn:"谢谢你！",words:["Thank","you!"]},
+  {en:"You are my friend.",cn:"你是我的朋友。",words:["You","are","my","friend."]},
+  {en:"I have a dog.",cn:"我有一只狗。",words:["I","have","a","dog."]},
+  {en:"What is your name?",cn:"你叫什么名字？",words:["What","is","your","name?"]},
+  {en:"My name is Tom.",cn:"我的名字叫汤姆。",words:["My","name","is","Tom."]},
+  {en:"It is a red ball.",cn:"这是一个红色的球。",words:["It","is","a","red","ball."]},
+  {en:"I love my family.",cn:"我爱我的家人。",words:["I","love","my","family."]},
+  {en:"The cat is cute.",cn:"这只猫很可爱。",words:["The","cat","is","cute."]},
+  {en:"Open your book.",cn:"打开你的书。",words:["Open","your","book."]},
+  {en:"Let's play together.",cn:"我们一起玩吧。",words:["Let's","play","together."]},
+  {en:"I go to school.",cn:"我去上学。",words:["I","go","to","school."]},
+  {en:"The sun is bright.",cn:"太阳很明亮。",words:["The","sun","is","bright."]},
+  {en:"Please sit down.",cn:"请坐下。",words:["Please","sit","down."]},
+  {en:"Have a nice day!",cn:"祝你今天愉快！",words:["Have","a","nice","day!"]}
+];
+
+const grammarQuestions=[
+  {q:"选择正确的句子：",opts:["I am a student.","I is a student.","I are a student."],a:"I am a student.",why:"I 后面使用 am。"},
+  {q:"选择正确的句子：",opts:["She is happy.","She are happy.","She am happy."],a:"She is happy.",why:"She 后面使用 is。"},
+  {q:"选择正确的句子：",opts:["I have a cat.","I has a cat.","I having a cat."],a:"I have a cat.",why:"I 后面使用 have。"},
+  {q:"选择正确的句子：",opts:["This is a book.","This are a book.","This am a book."],a:"This is a book.",why:"This 后面使用 is。"},
+  {q:"选择正确的句子：",opts:["They are friends.","They is friends.","They am friends."],a:"They are friends.",why:"They 后面使用 are。"},
+  {q:"选择正确的句子：",opts:["He likes milk.","He like milk.","He liking milk."],a:"He likes milk.",why:"He 后面的动词通常加 s。"},
+  {q:"选择正确的句子：",opts:["I can swim.","I cans swim.","I am can swim."],a:"I can swim.",why:"can 后面直接接动词原形。"}
+];
+
+const topicNames=["动物世界","美味食物","颜色乐园","学校生活","家庭成员","日常生活","自然世界","人物与职业","动作与运动","简单句子"];
+
+// -------------------- 英语题目生成 --------------------
+let englishQuestions=[],englishIndex=0,englishScore=0,englishLocked=false;
+let currentEnglishQuestion=null;
+let reorderSelected=[];
+
+function makeChoiceQuestion(type,item){
+  let distractors=shuffle(vocabulary.filter(v=>v.w!==item.w)).slice(0,3);
+  let options=shuffle([item,...distractors]);
+  if(type==="word"){
+    return {
+      type,prompt:`“${item.w}”是什么意思？`,visual:"📚",
+      options:options.map(v=>v.c),answer:item.c,
+      explain:`${item.w} 的意思是“${item.c}”。`,
+      voice:item.w
+    };
+  }
+  if(type==="picture"){
+    return {
+      type,prompt:"看图选择正确的英文单词。",visual:item.e,
+      options:options.map(v=>v.w),answer:item.w,
+      explain:`这个图案表示 ${item.w}，意思是“${item.c}”。`,
+      voice:item.w
+    };
+  }
+  return {
+    type:"listening",prompt:"点击播放按钮，听一听是什么单词。",visual:"🎧",
+    options:options.map(v=>v.c),answer:item.c,
+    explain:`你听到的是 ${item.w}，意思是“${item.c}”。`,
+    voice:item.w
+  };
+}
+
+function makeSpellingQuestion(item){
+  return {
+    type:"spelling",prompt:"根据中文意思，拼写出正确的英文单词。",
+    visual:item.e,meaning:item.c,answer:item.w,
+    explain:`正确拼写是 ${item.w}。`,voice:item.w
+  };
+}
+function makeSentenceQuestion(sentence){
+  const other=shuffle(sentences.filter(s=>s.en!==sentence.en)).slice(0,3);
+  return {
+    type:"sentence",prompt:`“${sentence.en}”是什么意思？`,
+    visual:"💬",options:shuffle([sentence.cn,...other.map(s=>s.cn)]),
+    answer:sentence.cn,explain:`${sentence.en} 的意思是“${sentence.cn}”。`,
+    voice:sentence.en
+  };
+}
+function makeGrammarQuestion(item){
+  return {
+    type:"grammar",prompt:item.q,visual:"✏️",
+    options:shuffle(item.opts),answer:item.a,
+    explain:item.why,voice:item.a
+  };
+}
+function makeReorderQuestion(sentence){
+  return {
+    type:"reorder",prompt:"把下面打乱的单词排成正确的英文句子。",
+    visual:"🧩",words:shuffle(sentence.words),
+    answer:sentence.words,meaning:sentence.cn,
+    explain:`正确句子：${sentence.en}（${sentence.cn}）`,
+    voice:sentence.en
+  };
+}
+function makeEnglishSet(){
+  const items=shuffle(vocabulary);
+  const sents=shuffle(sentences);
+  const grammar=shuffle(grammarQuestions);
+  const questions=[];
+  // 每组10题，包含多种英语学习方式
+  questions.push(makeChoiceQuestion("word",items[0]));
+  questions.push(makeChoiceQuestion("picture",items[1]));
+  questions.push(makeChoiceQuestion("listening",items[2]));
+  questions.push(makeSpellingQuestion(items[3]));
+  questions.push(makeSentenceQuestion(sents[0]));
+  questions.push(makeGrammarQuestion(grammar[0]));
+  questions.push(makeReorderQuestion(sents[1]));
+  questions.push(makeChoiceQuestion("word",items[4]));
+  questions.push(makeSpellingQuestion(items[5]));
+  questions.push(makeSentenceQuestion(sents[2]));
+  return shuffle(questions);
+}
+function newEnglishSet(){
+  englishQuestions=makeEnglishSet();
+  englishIndex=0;englishScore=0;englishLocked=false;
+  document.getElementById("englishTopic").textContent="今日主题："+pick(topicNames);
+  showEnglishQuestion();
+}
+function updateEnglishHeader(){
+  document.getElementById("englishProgress").textContent=
+    englishIndex<10?`第 ${englishIndex+1} / 10 题`:"本组完成";
+  document.getElementById("englishScore").textContent=`⭐ 得分：${englishScore}`;
+  document.getElementById("englishBar").style.width=`${englishIndex/10*100}%`;
+}
+function showEnglishQuestion(){
+  const area=document.getElementById("englishContent");
+  updateEnglishHeader();
+  if(englishIndex>=englishQuestions.length){
+    area.innerHTML=`
+      <div class="question">
+        <div class="big-emoji">🏆</div>
+        <h3>太棒了！本组学习完成！</h3>
+        <p>你完成了10道英语练习题。</p>
+        <h2>本组得分：${englishScore} / 10</h2>
+        <p>继续练习，掌握更多英语知识吧！</p>
+        <button class="action green" onclick="newEnglishSet()">🎲 再来一组新题</button>
+      </div>`;
+    document.getElementById("englishBar").style.width="100%";
+    return;
+  }
+  currentEnglishQuestion=englishQuestions[englishIndex];
+  englishLocked=false;reorderSelected=[];
+  const q=currentEnglishQuestion;
+  let html=`<div class="question">
+    <div class="big-emoji">${q.visual||"📘"}</div>
+    <h3>${q.prompt}</h3>`;
+
+  if(q.type==="spelling"){
+    html+=`<p style="font-size:20px;color:#52627a">中文：<b>${q.meaning}</b></p>
+      <input class="answer" id="englishInput" type="text" placeholder="输入英文单词" autocomplete="off">
+      <div><button class="action secondary" onclick="speakCurrent()">🔊 听发音</button></div>`;
+  }else if(q.type==="reorder"){
+    html+=`<p>点击单词，按正确顺序排列：</p>
+      <div class="chips" id="selectedWords"></div>
+      <div class="chips" id="wordChoices"></div>
+      <button class="action secondary" onclick="clearReorder()">清空重排</button>`;
+  }else{
+    if(q.type==="listening"){
+      html+=`<button class="action secondary" onclick="speakCurrent()">🔊 点击听单词</button>`;
+    }else if(q.voice){
+      html+=`<button class="action secondary" onclick="speakCurrent()">🔊 听英语发音</button>`;
     }
-
-    function backHome() {
-      $('practice').classList.add('hidden');
-      $('home').classList.remove('hidden');
-    }
-
-    function random(min, max) {
-      return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-
-    function generate() {
-      let a, b, q, ans;
-      if (type === 'add' || (type === 'mix' || type === 'all') && Math.random() > 0.5) {
-        a = random(10, 90);
-        b = random(1, 100 - a);
-        q = `${a} + ${b} = ?`;
-        ans = a + b;
-      } else {
-        a = random(20, 100);
-        b = random(1, a);
-        q = `${a} - ${b} = ?`;
-        ans = a - b;
-      }
-      correctAnswer = ans;
-      $('question').innerText = q;
-      $('answer').value = '';
-      $('result').innerText = '';
-      $('answer').focus();
-    }
-
-    function check() {
-      const val = parseInt($('answer').value);
-      if (isNaN(val)) {
-        alert('请输入数字');
-        return;
-      }
-      const isCorrect = val === correctAnswer;
-      if (isCorrect) {
-        score += 5;
-        $('result').innerHTML = '<span class="correct">✓ 回答正确！</span>';
-      } else {
-        $('result').innerHTML = `<span class="wrong">✗ 错误，正确答案是 ${correctAnswer}</span>`;
-      }
-      $('score').innerText = score;
-
-      setTimeout(() => {
-        if (current >= total) {
-          alert(`练习结束！\n得分：${score} 分\n正确率：${(score / (total * 5) * 100).toFixed(0)}%`);
-          backHome();
-        } else {
-          current++;
-          $('current').innerText = current;
-          generate();
-        }
-      }, 1000);
-    }
-
-    // 回车提交
-    $('answer').addEventListener('keyup', function(e) {
-      if (e.key === 'Enter') check();
+    html+=`<div class="options">`;
+    q.options.forEach((option,i)=>{
+      html+=`<button class="option" data-answer="${encodeURIComponent(option)}" onclick="chooseEnglish(this)">${option}</button>`;
     });
-  </script>
+    html+=`</div>`;
+  }
+  html+=`<div class="feedback" id="englishFeedback"></div>
+    <div id="englishExplain" class="small"></div>
+    <button class="action" id="englishSubmit" onclick="checkEnglish()">提交答案</button>
+    <button class="action green" id="englishNext" onclick="nextEnglish()" style="display:none">下一题 →</button>
+  </div>`;
+  area.innerHTML=html;
+
+  if(q.type==="reorder")renderReorderChoices();
+  if(q.type==="spelling"){
+    document.getElementById("englishInput").addEventListener("keydown",e=>{
+      if(e.key==="Enter")checkEnglish();
+    });
+  }
+}
+function speakCurrent(){
+  if(currentEnglishQuestion&&currentEnglishQuestion.voice){
+    speak(currentEnglishQuestion.voice);
+  }
+}
+function chooseEnglish(button){
+  if(englishLocked)return;
+  document.querySelectorAll("#englishContent .option").forEach(b=>b.classList.remove("correct","wrong"));
+  button.classList.add("correct");
+  currentEnglishQuestion.selected=decodeURIComponent(button.dataset.answer);
+}
+function renderReorderChoices(){
+  const q=currentEnglishQuestion;
+  const selected=document.getElementById("selectedWords");
+  const choices=document.getElementById("wordChoices");
+  selected.innerHTML=reorderSelected.map((word,i)=>
+    `<button class="chip selected" onclick="removeReorder(${i})">${word}</button>`).join("");
+  choices.innerHTML=q.words.map((word,i)=>{
+    const used=reorderSelected.filter((w,j)=>w===word && 
+      reorderSelected.indexOf(w)===j).length;
+    const total=q.words.filter(w=>w===word).length;
+    const already=reorderSelected.filter(w=>w===word).length;
+    return `<button class="chip" ${already>=total?"disabled":""} onclick="addReorder(${i})">${word}</button>`;
+  }).join("");
+}
+function addReorder(index){
+  if(englishLocked)return;
+  const q=currentEnglishQuestion;
+  const word=q.words[index];
+  const total=q.words.filter(w=>w===word).length;
+  const already=reorderSelected.filter(w=>w===word).length;
+  if(already<total)reorderSelected.push(word);
+  renderReorderChoices();
+}
+function removeReorder(index){
+  if(englishLocked)return;
+  reorderSelected.splice(index,1);
+  renderReorderChoices();
+}
+function clearReorder(){
+  if(englishLocked)return;
+  reorderSelected=[];
+  renderReorderChoices();
+}
+function checkEnglish(){
+  if(englishLocked)return;
+  const q=currentEnglishQuestion;
+  let correct=false;
+  if(q.type==="spelling"){
+    const input=document.getElementById("englishInput");
+    const value=input.value.trim().toLowerCase();
+    if(!value){alert("请先输入答案哦！");return}
+    correct=value===q.answer.toLowerCase();
+    input.disabled=true;
+  }else if(q.type==="reorder"){
+    if(reorderSelected.length!==q.answer.length){
+      alert("请把所有单词都排列好哦！");return;
+    }
+    correct=reorderSelected.join(" ")===q.answer.join(" ");
+  }else{
+    if(!q.selected){alert("请先选择一个答案哦！");return}
+    correct=q.selected===q.answer;
+  }
+  englishLocked=true;
+  if(correct)englishScore++;
+  document.getElementById("englishFeedback").innerHTML=correct
+    ?'<span class="good">🎉 回答正确！你真棒！</span>'
+    :`<span class="bad">再接再厉！正确答案：${q.type==="reorder"?q.answer.join(" "):q.answer}</span>`;
+  document.getElementById("englishExplain").textContent=q.explain;
+  document.getElementById("englishSubmit").style.display="none";
+  document.getElementById("englishNext").style.display="inline-block";
+  document.querySelectorAll("#englishContent .option").forEach(button=>{
+    button.disabled=true;
+    if(decodeURIComponent(button.dataset.answer)===q.answer)button.classList.add("correct");
+  });
+  updateEnglishHeader();
+}
+function nextEnglish(){
+  if(!englishLocked)return;
+  englishIndex++;
+  showEnglishQuestion();
+}
+
+// -------------------- 益智游戏 --------------------
+const puzzles=[
+  {type:"数字规律",emoji:"🔢",q:"2、4、6、8，下面一个数字是？",opts:["9","10","12","14"],a:"10",why:"每次增加2。"},
+  {type:"数字规律",emoji:"🔢",q:"5、10、15、20，下面一个数字是？",opts:["21","25","30","35"],a:"25",why:"每次增加5。"},
+  {type:"数字规律",emoji:"🔢",q:"1、2、4、8，下面一个数字是？",opts:["10","12","14","16"],a:"16",why:"每次乘以2。"},
+  {type:"数字规律",emoji:"🔢",q:"20、18、16、14，下面一个数字是？",opts:["13","12","10","11"],a:"12",why:"每次减少2。"},
+  {type:"数字规律",emoji:"🔢",q:"3、6、9、12，下面一个数字是？",opts:["13","14","15","18"],a:"15",why:"每次增加3。"},
+  {type:"逻辑推理",emoji:"🐾",q:"小明比小红高，小红比小刚高。谁最高？",opts:["小明","小红","小刚","一样高"],a:"小明",why:"小明比小红高，小红又比小刚高。"},
+  {type:"逻辑推理",emoji:"🍎",q:"篮子里有5个苹果，拿走2个，你拿走几个？",opts:["2个","3个","5个","0个"],a:"2个",why:"你拿走了2个，所以你拿走2个。"},
+  {type:"逻辑推理",emoji:"🐔",q:"一只鸡有2条腿，3只鸡有几条腿？",opts:["3条","5条","6条","8条"],a:"6条",why:"3 × 2 = 6。"},
+  {type:"逻辑推理",emoji:"🕒",q:"现在是3点，再过2小时是几点？",opts:["4点","5点","6点","7点"],a:"5点",why:"3点加2小时是5点。"},
+  {type:"逻辑推理",emoji:"🚗",q:"汽车、轮船、飞机，哪一种在天空飞？",opts:["汽车","轮船","飞机","都可以"],a:"飞机",why:"飞机在天空飞行。"},
+  {type:"观察挑战",emoji:"🍓",q:"下面哪一个和其他三个不一样？",opts:["苹果","香蕉","草莓","汽车"],a:"汽车",why:"汽车不是水果。"},
+  {type:"观察挑战",emoji:"🌞",q:"白天通常能看到什么？",opts:["太阳","月亮和星星","萤火虫","圣诞老人"],a:"太阳",why:"白天通常可以看到太阳。"},
+  {type:"观察挑战",emoji:"🐟",q:"哪一种动物生活在水里？",opts:["小猫","小狗","金鱼","小兔"],a:"金鱼",why:"金鱼生活在水中。"},
+  {type:"观察挑战",emoji:"🧤",q:"冬天很冷时，哪样东西最适合戴在手上？",opts:["手套","太阳镜","凉鞋","泳帽"],a:"手套",why:"手套可以帮助双手保暖。"},
+  {type:"观察挑战",emoji:"📚",q:"下面哪样东西通常用来阅读？",opts:["书本","足球","雨伞","牙刷"],a:"书本",why:"书本是用来阅读和学习的。"}
+];
+let puzzleCount=0,puzzleLocked=false,currentPuzzle=null;
+function newPuzzle(){
+  currentPuzzle=pick(puzzles);
+  puzzleLocked=false;
+  document.getElementById("puzzleType").textContent=currentPuzzle.type;
+  document.getElementById("puzzleEmoji").textContent=currentPuzzle.emoji;
+  document.getElementById("puzzleQuestion").textContent=currentPuzzle.q;
+  document.getElementById("puzzleFeedback").textContent="";
+  document.getElementById("puzzleOptions").innerHTML=shuffle(currentPuzzle.opts).map(option=>
+    `<button class="option" onclick="answerPuzzle(this)">${option}</button>`
+  ).join("");
+  document.getElementById("puzzleNext").textContent="换一道题 →";
+}
+function answerPuzzle(button){
+  if(puzzleLocked)return;
+  puzzleLocked=true;puzzleCount++;
+  const correct=button.textContent===currentPuzzle.a;
+  document.querySelectorAll("#puzzleOptions .option").forEach(b=>{
+    b.disabled=true;
+    if(b.textContent===currentPuzzle.a)b.classList.add("correct");
+  });
+  if(!correct)button.classList.add("wrong");
+  document.getElementById("puzzleFeedback").innerHTML=correct
+    ?`<span class="good">🎉 回答正确！${currentPuzzle.why}</span>`
+    :`<span class="bad">正确答案是：${currentPuzzle.a}。${currentPuzzle.why}</span>`;
+  document.getElementById("puzzleCount").textContent=`挑战次数：${puzzleCount}`;
+  document.getElementById("puzzleNext").textContent="继续挑战 →";
+}
+
+// -------------------- 初始化 --------------------
+resetMath();
+newEnglishSet();
+newPuzzle();
+</script>
 </body>
 </html>
