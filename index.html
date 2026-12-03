@@ -132,7 +132,7 @@ select{padding:10px 13px;border:1px solid #cdddeb;border-radius:10px;font-size:1
     <button class="btn orange" id="speakBtn">🔊 听一听</button>
     <button class="btn" id="engNext" disabled>下一题 →</button>
     <button class="btn light" id="engRestart">换一组新内容</button>
-    <div class="sourceLink">发音需要联网；若在线语音无法加载，会自动尝试使用电脑/手机系统英语语音。</div>
+    <div class="sourceLink">优先使用系统英语语音（可离线）。系统不可用时自动切换国内免费在线发音（有道等）。</div>
   </div>
 </section>
 
@@ -833,7 +833,7 @@ let activeEnglishUtterance=null;
 function playWithBrowserVoice(textToSpeak,feedback){
   const synth=window.speechSynthesis;
   if(!synth || typeof SpeechSynthesisUtterance==="undefined"){
-    feedback.textContent="在线发音暂不可用，当前浏览器也不支持系统语音。请检查网络连接，或使用最新版 Chrome / Edge。";
+    feedback.textContent="当前浏览器不支持系统语音。请使用 Chrome / Safari / Edge，或在手机设置中开启文字转语音功能。";
     feedback.style.color="#d36a55";
     return;
   }
@@ -841,23 +841,33 @@ function playWithBrowserVoice(textToSpeak,feedback){
     synth.cancel();
     activeEnglishUtterance=new SpeechSynthesisUtterance(textToSpeak);
     activeEnglishUtterance.lang="en-US";
-    activeEnglishUtterance.rate=0.82;
+    activeEnglishUtterance.rate=0.85;
     activeEnglishUtterance.pitch=1;
     activeEnglishUtterance.volume=1;
     const voices=synth.getVoices();
     const voice=voices.find(v=>/^en-US$/i.test(v.lang))
+      || voices.find(v=>/^en-GB$/i.test(v.lang))
       || voices.find(v=>/^en/i.test(v.lang));
-    if(voice)activeEnglishUtterance.voice=voice;
-    activeEnglishUtterance.onstart=()=>{feedback.textContent="🔊 正在播放英语发音……";feedback.style.color="#367fd0";};
-    activeEnglishUtterance.onend=()=>{feedback.textContent="发音播放完毕，可以再听一次。";feedback.style.color="#68809a";};
+    if(voice){
+      activeEnglishUtterance.voice=voice;
+    }
+    activeEnglishUtterance.onstart=()=>{
+      feedback.textContent="🔊 正在使用系统英语语音播放……";
+      feedback.style.color="#367fd0";
+    };
+    activeEnglishUtterance.onend=()=>{
+      feedback.textContent="发音播放完毕，可以再听一次。";
+      feedback.style.color="#68809a";
+    };
     activeEnglishUtterance.onerror=(e)=>{
-      feedback.textContent="系统语音播放失败（"+(e.error||"未知原因")+"）。请检查设备音量和浏览器声音权限。";
+      feedback.textContent="系统语音播放失败（"+(e.error||"未知原因")+"）。请检查手机是否已安装英语语音包，以及音量和浏览器声音权限。";
       feedback.style.color="#d36a55";
     };
-    synth.resume();
+    // 部分手机需要 resume
+    if(synth.paused) synth.resume();
     synth.speak(activeEnglishUtterance);
   }catch(err){
-    feedback.textContent="系统语音启动失败，请检查浏览器声音设置。";
+    feedback.textContent="系统语音启动失败，请检查浏览器声音设置或尝试重启浏览器。";
     feedback.style.color="#d36a55";
   }
 }
@@ -867,35 +877,182 @@ function playEnglishAudio(){
   if(!item || !item.speak)return;
   const textToSpeak=String(item.speak).trim();
   if(!textToSpeak)return;
-  // 优先使用在线英语语音，避免部分 Windows / Edge 环境没有安装英语语音包而静音。
-  // 音频元素在用户点击事件内直接启动；若在线音频失败，再回退到浏览器系统 TTS。
-  try{
-    if(activeEnglishAudio){activeEnglishAudio.pause();activeEnglishAudio.src="";}
-    if(window.speechSynthesis)window.speechSynthesis.cancel();
-    const url="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en-US&q="+encodeURIComponent(textToSpeak);
-    activeEnglishAudio=new Audio(url);
-    activeEnglishAudio.preload="auto";
-    activeEnglishAudio.volume=1;
-    let fallbackStarted=false;
-    const fallback=()=>{
-      if(fallbackStarted)return;
-      fallbackStarted=true;
-      playWithBrowserVoice(textToSpeak,feedback);
-    };
-    activeEnglishAudio.onplaying=()=>{feedback.textContent="🔊 正在播放标准英语发音……";feedback.style.color="#367fd0";};
-    activeEnglishAudio.onended=()=>{feedback.textContent="发音播放完毕，可以再听一次。";feedback.style.color="#68809a";};
-    activeEnglishAudio.onerror=fallback;
-    const playPromise=activeEnglishAudio.play();
-    if(playPromise && typeof playPromise.catch==="function")playPromise.catch(fallback);
-    feedback.textContent="正在连接英语发音……";
-    feedback.style.color="#367fd0";
-  }catch(err){
-    playWithBrowserVoice(textToSpeak,feedback);
+
+  // 优先使用系统语音（离线可用，手机端更稳定）
+  // 如果系统没有英语语音包，再尝试在线发音作为备用
+  if(activeEnglishAudio){
+    try{ activeEnglishAudio.pause(); activeEnglishAudio.src=""; }catch(e){}
+    activeEnglishAudio = null;
   }
+  if(window.speechSynthesis){
+    window.speechSynthesis.cancel();
+  }
+
+  const synth = window.speechSynthesis;
+  if(synth && typeof SpeechSynthesisUtterance !== "undefined"){
+    try{
+      // 先尝试获取英语语音
+      let voices = synth.getVoices();
+      // 某些手机需要异步加载语音列表
+      if(!voices || voices.length === 0){
+        // 触发一次加载
+        synth.getVoices();
+        voices = synth.getVoices();
+      }
+
+      const enVoice = voices.find(v => /^en-US$/i.test(v.lang))
+                  || voices.find(v => /^en-GB$/i.test(v.lang))
+                  || voices.find(v => /^en/i.test(v.lang) && /female|male|samantha|daniel|karen|moira|ting-ting|sin-ji/i.test(v.name))
+                  || voices.find(v => /^en/i.test(v.lang));
+
+      if(enVoice || voices.some(v => /^en/i.test(v.lang))){
+        // 有英语语音，直接使用系统 TTS
+        playWithBrowserVoice(textToSpeak, feedback);
+        return;
+      }
+
+      // 没有检测到英语语音，尝试强制用系统 TTS（部分手机仍可工作）
+      // 同时准备在线备用
+      let systemTried = false;
+      const tryOnline = () => {
+        if(systemTried) return;
+        systemTried = true;
+        tryOnlineTTS(textToSpeak, feedback);
+      };
+
+      // 先试系统
+      const uttr = new SpeechSynthesisUtterance(textToSpeak);
+      uttr.lang = "en-US";
+      uttr.rate = 0.85;
+      uttr.pitch = 1;
+      uttr.volume = 1;
+      uttr.onstart = () => {
+        feedback.textContent = "🔊 正在使用系统英语语音播放……";
+        feedback.style.color = "#367fd0";
+      };
+      uttr.onend = () => {
+        feedback.textContent = "发音播放完毕，可以再听一次。";
+        feedback.style.color = "#68809a";
+      };
+      uttr.onerror = (e) => {
+        // 系统语音失败，转在线
+        tryOnline();
+      };
+      // 超时保护：1.5秒内没开始播放就转在线
+      const timer = setTimeout(() => {
+        if(synth.speaking || synth.pending) return;
+        tryOnline();
+      }, 1500);
+      uttr.onstart = () => {
+        clearTimeout(timer);
+        feedback.textContent = "🔊 正在使用系统英语语音播放……";
+        feedback.style.color = "#367fd0";
+      };
+      synth.speak(uttr);
+      feedback.textContent = "正在启动系统语音……";
+      feedback.style.color = "#367fd0";
+      return;
+    }catch(err){
+      // 继续走在线备用
+    }
+  }
+
+  // 最终备用：在线发音
+  tryOnlineTTS(textToSpeak, feedback);
+}
+
+function tryOnlineTTS(textToSpeak, feedback){
+  // 中国大陆可用的免费在线发音接口（已去掉 Google）
+  // 优先使用有道词典语音接口，对单词和短句支持较好
+  const sources = [
+    // 有道词典（美式英语 type=2），国内访问较稳定
+    "https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(textToSpeak) + "&type=2&le=en",
+    // 有道备用（不指定 type）
+    "https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(textToSpeak) + "&le=en",
+    // 百度翻译 TTS（部分网络可用，作为最后备用）
+    "https://fanyi.baidu.com/gettts?lan=en&text=" + encodeURIComponent(textToSpeak) + "&spd=3&source=web"
+  ];
+
+  let index = 0;
+
+  function tryNext(){
+    if(index >= sources.length){
+      feedback.textContent = "⚠️ 在线英语发音暂时无法加载。请检查网络，或到手机设置中下载英语语音包后使用系统发音。";
+      feedback.style.color = "#d36a55";
+      return;
+    }
+
+    const url = sources[index++];
+    try{
+      if(activeEnglishAudio){
+        try{ activeEnglishAudio.pause(); activeEnglishAudio.src = ""; }catch(e){}
+      }
+      activeEnglishAudio = new Audio();
+      activeEnglishAudio.preload = "auto";
+      activeEnglishAudio.volume = 1;
+
+      let settled = false;
+      const fail = () => {
+        if(settled) return;
+        settled = true;
+        tryNext();   // 换下一个接口
+      };
+
+      activeEnglishAudio.onplaying = () => {
+        if(settled) return;
+        settled = true;
+        feedback.textContent = "🔊 正在播放在线英语发音……";
+        feedback.style.color = "#367fd0";
+      };
+      activeEnglishAudio.onended = () => {
+        feedback.textContent = "发音播放完毕，可以再听一次。";
+        feedback.style.color = "#68809a";
+      };
+      activeEnglishAudio.onerror = fail;
+
+      // 超时保护（国内网络有时较慢）
+      const timer = setTimeout(() => {
+        if(!settled){
+          settled = true;
+          try{ activeEnglishAudio.pause(); }catch(e){}
+          tryNext();
+        }
+      }, 4000);
+
+      activeEnglishAudio.onplaying = () => {
+        clearTimeout(timer);
+        if(settled) return;
+        settled = true;
+        feedback.textContent = "🔊 正在播放在线英语发音……";
+        feedback.style.color = "#367fd0";
+      };
+
+      activeEnglishAudio.src = url;
+      const playPromise = activeEnglishAudio.play();
+      if(playPromise && typeof playPromise.catch === "function"){
+        playPromise.catch(fail);
+      }
+    }catch(err){
+      tryNext();
+    }
+  }
+
+  feedback.textContent = "系统语音不可用，正在尝试国内在线发音……";
+  feedback.style.color = "#367fd0";
+  tryNext();
 }
 document.getElementById("speakBtn").onclick=playEnglishAudio;
-// 预先触发语音列表加载，避免首次点击时浏览器尚未准备好语音。
-if("speechSynthesis" in window) window.speechSynthesis.getVoices();
+// 预先触发语音列表加载，避免首次点击时浏览器尚未准备好语音（手机端尤其重要）。
+if("speechSynthesis" in window){
+  const synth = window.speechSynthesis;
+  synth.getVoices();
+  // 部分手机/浏览器语音列表是异步加载的
+  if(typeof speechSynthesis !== "undefined" && speechSynthesis.onvoiceschanged !== undefined){
+    speechSynthesis.onvoiceschanged = function(){ speechSynthesis.getVoices(); };
+  }
+  // 再触发一次，提高首次点击成功率
+  setTimeout(function(){ try{ synth.getVoices(); }catch(e){} }, 300);
+}
 
 // ---------------- 外部真实摄影图片 ----------------
 // 图片来自 Unsplash，使用 images.unsplash.com 图片地址。
