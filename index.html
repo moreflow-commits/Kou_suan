@@ -75,6 +75,7 @@ select{padding:10px 13px;border:1px solid #cdddeb;border-radius:10px;font-size:1
   <button class="active" data-tab="math">🔢 数学口算</button>
   <button data-tab="english">🔤 英语学习</button>
   <button data-tab="puzzle">🧩 趣味拼图</button>
+  <button data-tab="numberPuzzle">🔢 数字华容道</button>
 </nav>
 
 <main>
@@ -127,6 +128,9 @@ select{padding:10px 13px;border:1px solid #cdddeb;border-radius:10px;font-size:1
 <section class="panel" id="puzzle">
   <h2>🧩 真实照片拼图</h2>
   <p class="sub">使用真实摄影照片，把打乱的图片重新拼完整，认识动物、自然风景和中国名胜古迹。</p>
+  <div id="puzzleGateNotice" style="background:#fff6df;border:1px solid #f3d28a;border-radius:14px;padding:14px 16px;margin:14px 0;line-height:1.7;font-weight:bold;color:#805b18">
+    🔒 拼图尚未解锁。请先完成数学口算（30题必须全部答对）和英语学习（至少答对9/10题），即可获得2局游戏机会。
+  </div>
 
   <div class="category" id="puzzleCategories">
     <button class="active" data-category="animal">动物世界</button>
@@ -165,6 +169,34 @@ select{padding:10px 13px;border:1px solid #cdddeb;border-radius:10px;font-size:1
   </div>
 </section>
 
+<!-- 数字华容道 -->
+<section class="panel" id="numberPuzzle">
+  <h2>🔢 数字华容道</h2>
+  <p class="sub">点击空格旁边的数字，让数字按从小到大的顺序排列，空格放在最后。完成一盘计为1局游戏。</p>
+  <div id="numberGateNotice" style="background:#fff6df;border:1px solid #f3d28a;border-radius:14px;padding:14px 16px;margin:14px 0;line-height:1.7;font-weight:bold;color:#805b18">
+    🔒 请先通过数学口算（30题全对）和英语学习（至少答对9/10题），解锁后才能玩数字华容道。
+  </div>
+  <div class="center" style="margin:12px 0">
+    <label for="numberLevel">选择难度：</label>
+    <select id="numberLevel">
+      <option value="3">简单 3×3</option>
+      <option value="4" selected>普通 4×4</option>
+    </select>
+  </div>
+  <div class="puzzle-info">
+    <span>移动步数：<b id="numberSteps">0</b></span>
+    <span>已排列：<b id="numberDone">0/16</b></span>
+  </div>
+  <div id="numberStatus" class="center" style="min-height:28px;color:#68809a">完成数学和英语挑战后即可开始。</div>
+  <div id="numberGrid" style="width:min(100%,480px);aspect-ratio:1;margin:16px auto;display:grid;gap:6px;background:#30445c;padding:6px;border-radius:14px"></div>
+  <div id="numberMessage" class="center" style="font-size:19px;font-weight:bold;min-height:32px;color:#26956b"></div>
+  <div class="center">
+    <button class="btn green" id="numberNew">🔀 新开一局</button>
+    <button class="btn light" id="numberRestart">↩️ 重新开始本局</button>
+  </div>
+  <p class="sourceLink">规则：点击与空白格相邻的数字即可移动；数字顺序为1、2、3……，最后一格留空。</p>
+</section>
+
 </main>
 
 <div id="previewMask">
@@ -177,12 +209,24 @@ select{padding:10px 13px;border:1px solid #cdddeb;border-radius:10px;font-size:1
 
 <script>
 // ---------------- 页面切换 ----------------
+function switchTab(tab){
+  document.querySelectorAll("nav button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.tab===tab);
+  });
+  document.querySelectorAll(".panel").forEach(p=>{
+    p.classList.toggle("active",p.id===tab);
+  });
+}
+
 document.querySelectorAll("nav button").forEach(btn=>{
   btn.addEventListener("click",()=>{
-    document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById(btn.dataset.tab).classList.add("active");
+    if((btn.dataset.tab==="puzzle" || btn.dataset.tab==="numberPuzzle") && !puzzleUnlocked){
+      const next = mathPassed ? "english" : "math";
+      switchTab(next);
+      updatePuzzleGateNotice("🔒 游戏还未解锁！数学口算必须30题全对，英语至少答对9题，才能获得2局游戏机会。");
+      return;
+    }
+    switchTab(btn.dataset.tab);
   });
 });
 
@@ -193,6 +237,70 @@ function shuffle(arr){
     [arr[i],arr[j]]=[arr[j],arr[i]];
   }
   return arr;
+}
+
+// ---------------- 拼图解锁规则 ----------------
+let mathPassed=false;
+let englishPassed=false;
+let puzzleUnlocked=false;
+let puzzlePlaysLeft=0;
+let puzzleNoticeOverride="";
+
+function updatePuzzleGateNotice(message){
+  const notice=document.getElementById("puzzleGateNotice");
+  if(!notice)return;
+  if(message)puzzleNoticeOverride=message;
+  if(puzzleUnlocked){
+    notice.style.background="#e7f8ee";
+    notice.style.borderColor="#9bd8b2";
+    notice.style.color="#24734b";
+    notice.textContent=`🔓 游戏已解锁！你还有 ${puzzlePlaysLeft} 局机会。完成一局图片拼图或数字华容道，均算一局；两局用完后，需要重新完成数学和英语学习才能继续。`;
+  }else{
+    notice.style.background="#fff6df";
+    notice.style.borderColor="#f3d28a";
+    notice.style.color="#805b18";
+    notice.textContent=puzzleNoticeOverride || `🔒 游戏尚未解锁。数学：${mathPassed?"30/30全对 ✓":"待完成（必须30/30全对）"}；英语：${englishPassed?"至少9/10题正确 ✓":"待完成（至少9/10题正确）"}。两项都达标后，可玩2局游戏。`;
+  }
+  const numberNotice=document.getElementById("numberGateNotice");
+  if(numberNotice){
+    numberNotice.textContent=puzzleUnlocked
+      ? `🔓 已解锁！还剩 ${puzzlePlaysLeft} 局游戏机会。数字华容道完成一盘计为1局。`
+      : (puzzleNoticeOverride || `🔒 数字华容道尚未解锁。数学：${mathPassed?"30/30全对 ✓":"必须30/30全对"}；英语：${englishPassed?"至少9/10题正确 ✓":"至少9/10题正确"}。`);
+    numberNotice.style.background=puzzleUnlocked?"#e7f8ee":"#fff6df";
+    numberNotice.style.borderColor=puzzleUnlocked?"#9bd8b2":"#f3d28a";
+    numberNotice.style.color=puzzleUnlocked?"#24734b":"#805b18";
+  }
+}
+
+function checkPuzzleUnlock(){
+  if(mathPassed && englishPassed){
+    puzzleUnlocked=true;
+    puzzlePlaysLeft=2;
+    puzzleNoticeOverride="";
+    updatePuzzleGateNotice();
+    document.getElementById("puzzleMessage").textContent="🎉 数学和英语都达到90%！你获得了2局拼图机会，点击上方“趣味拼图”开始吧！";
+  }else{
+    updatePuzzleGateNotice();
+  }
+}
+
+function finishPuzzleRound(){
+  if(!puzzleUnlocked)return;
+  puzzlePlaysLeft--;
+  if(puzzlePlaysLeft>0){
+    updatePuzzleGateNotice();
+    document.getElementById("puzzleMessage").textContent=`🎉 游戏完成！还剩 ${puzzlePlaysLeft} 局机会，继续挑战吧！`;
+  }else{
+    puzzleUnlocked=false;
+    mathPassed=false;
+    englishPassed=false;
+    puzzleNoticeOverride="🔒 两局游戏机会已经用完！如果还想继续玩，请重新完成数学口算（30题必须全部答对）和英语学习（至少9/10题正确）。加油！";
+    updatePuzzleGateNotice();
+    document.getElementById("puzzleMessage").textContent="🏅 两局游戏都完成啦！想继续玩，请重新通过数学和英语挑战。";
+    startMath();
+    startEnglish();
+    switchTab("math");
+  }
 }
 
 // ---------------- 数学口算 ----------------
@@ -282,9 +390,13 @@ document.getElementById("mathNext").onclick=()=>{
     document.getElementById("mathProgress").style.width="100%";
     document.getElementById("mathQuestion").textContent="挑战完成！";
     document.getElementById("mathAnswers").innerHTML="";
-    document.getElementById("mathFeedback").textContent=
-      `🏆 你答对了 ${mathScore} 题，继续加油！`;
+    const accuracy=mathScore/30;
+    mathPassed=mathScore===30;
+    document.getElementById("mathFeedback").textContent=mathPassed
+      ? `🏆 太棒了！你答对 ${mathScore}/30 题，正确率100%，数学挑战通过！`
+      : `本次答对 ${mathScore}/30 题，正确率 ${(accuracy*100).toFixed(0)}%。数学口算必须30题全部答对才能解锁游戏，请点击“重新开始”再挑战一次。`;
     document.getElementById("mathNext").disabled=true;
+    checkPuzzleUnlock();
   }
 };
 document.getElementById("mathRestart").onclick=startMath;
@@ -381,9 +493,13 @@ document.getElementById("engNext").onclick=()=>{
     document.getElementById("engQuestion").textContent="英语学习完成！";
     document.getElementById("engEmoji").textContent="🏆";
     document.getElementById("engAnswers").innerHTML="";
-    document.getElementById("engFeedback").textContent=
-      `你答对了 ${engScore} / 10 题，做得真棒！`;
+    const accuracy=engScore/10;
+    englishPassed=accuracy>=0.9;
+    document.getElementById("engFeedback").textContent=englishPassed
+      ? `🏆 Excellent！你答对 ${engScore}/10 题，正确率 ${(accuracy*100).toFixed(0)}%，英语挑战通过！`
+      : `本次答对 ${engScore}/10 题，正确率 ${(accuracy*100).toFixed(0)}%。需要至少答对9题才能解锁游戏，请点击“换一组新内容”再挑战一次。`;
     document.getElementById("engNext").disabled=true;
+    checkPuzzleUnlock();
   }
 };
 
@@ -542,6 +658,11 @@ document.getElementById("puzzleLevel").onchange=e=>{
 
 function createPuzzle(){
   if(!puzzlePhoto)return;
+  if(!puzzleUnlocked){
+    grid.innerHTML="";
+    document.getElementById("puzzleMessage").textContent="🔒 请先通过数学口算（30题全对）和英语学习（至少9/10题正确）再开始游戏。";
+    return;
+  }
 
   puzzleSize=Number(document.getElementById("puzzleLevel").value);
   let total=puzzleSize*puzzleSize;
@@ -614,6 +735,9 @@ function selectTile(index){
 
     if(pieces.every((v,i)=>v===i)){
       finished=true;
+      renderPuzzle();
+      finishPuzzleRound();
+      return;
     }
 
     renderPuzzle();
@@ -621,12 +745,20 @@ function selectTile(index){
 }
 
 document.getElementById("shufflePuzzle").onclick=()=>{
+  if(!puzzleUnlocked){
+    updatePuzzleGateNotice("🔒 游戏机会已用完或尚未解锁。请先通过数学口算（30题全对）和英语学习（至少9/10题正确）。");
+    return;
+  }
   if(!puzzlePhoto || puzzleLoading)return;
   createPuzzle();
 };
 
 // 查看原图
 document.getElementById("showOriginal").onclick=()=>{
+  if(!puzzleUnlocked){
+    updatePuzzleGateNotice("🔒 请先完成数学口算（30题全对）和英语学习（至少9/10题正确），解锁后才能开始游戏。");
+    return;
+  }
   if(!puzzlePhoto || puzzleLoading)return;
 
   document.getElementById("previewTitle").textContent=puzzlePhoto.name;
@@ -644,9 +776,112 @@ document.getElementById("previewMask").onclick=e=>{
   }
 };
 
+// ---------------- 数字华容道 ----------------
+let numberSize=4;
+let numberBoard=[];
+let numberInitialBoard=[];
+let numberMoves=0;
+let numberFinished=false;
+const numberGrid=document.getElementById("numberGrid");
+
+function isAdjacentIndex(a,b,size){
+  const ar=Math.floor(a/size), ac=a%size;
+  const br=Math.floor(b/size), bc=b%size;
+  return Math.abs(ar-br)+Math.abs(ac-bc)===1;
+}
+
+function renderNumberPuzzle(){
+  const total=numberSize*numberSize;
+  numberGrid.style.gridTemplateColumns=`repeat(${numberSize},1fr)`;
+  numberGrid.innerHTML="";
+  numberBoard.forEach((value,index)=>{
+    const tile=document.createElement("button");
+    tile.type="button";
+    tile.textContent=value===0?"":value;
+    tile.style.cssText="border:0;border-radius:10px;background:"+(value===0?"#e8eef4":"#ffffff")+";color:#315d8a;font-size:clamp(20px,5vw,34px);font-weight:bold;box-shadow:inset 0 -3px 0 #d5e2ee;cursor:pointer;min-width:0;min-height:0";
+    if(value===0)tile.style.boxShadow="none";
+    tile.disabled=numberFinished || value===0 || !puzzleUnlocked;
+    tile.setAttribute("aria-label",value===0?"空白格":`数字 ${value}`);
+    tile.onclick=()=>moveNumberTile(index);
+    numberGrid.appendChild(tile);
+  });
+  document.getElementById("numberSteps").textContent=numberMoves;
+  document.getElementById("numberDone").textContent=
+    numberBoard.filter((v,i)=>v===(i===total-1?0:i+1)).length+"/"+total;
+}
+
+function numberSolved(){
+  const total=numberSize*numberSize;
+  return numberBoard.every((v,i)=>v===(i===total-1?0:i+1));
+}
+
+function startNumberPuzzle(){
+  if(!puzzleUnlocked || puzzlePlaysLeft<=0){
+    document.getElementById("numberStatus").textContent="🔒 请先通过学习挑战，获得游戏机会。";
+    return;
+  }
+  numberSize=Number(document.getElementById("numberLevel").value);
+  const total=numberSize*numberSize;
+  numberBoard=Array.from({length:total},(_,i)=>i===total-1?0:i+1);
+  let blank=total-1;
+  let previousBlank=-1;
+  // 从完成状态开始随机合法移动，确保生成的棋盘一定有解。
+  for(let i=0;i<total*total*8;i++){
+    let candidates=[];
+    for(let j=0;j<total;j++){
+      if(isAdjacentIndex(blank,j,numberSize) && j!==previousBlank)candidates.push(j);
+    }
+    if(!candidates.length)continue;
+    const chosen=candidates[Math.floor(Math.random()*candidates.length)];
+    [numberBoard[blank],numberBoard[chosen]]=[numberBoard[chosen],numberBoard[blank]];
+    previousBlank=blank;
+    blank=chosen;
+  }
+  if(numberSolved())return startNumberPuzzle();
+  numberInitialBoard=[...numberBoard];
+  numberMoves=0;
+  numberFinished=false;
+  document.getElementById("numberStatus").textContent=`开始挑战！将数字排列成从1到${total-1}的顺序。`;
+  document.getElementById("numberMessage").textContent="";
+  renderNumberPuzzle();
+}
+
+function moveNumberTile(index){
+  if(numberFinished || !puzzleUnlocked)return;
+  const blank=numberBoard.indexOf(0);
+  if(!isAdjacentIndex(blank,index,numberSize))return;
+  [numberBoard[blank],numberBoard[index]]=[numberBoard[index],numberBoard[blank]];
+  numberMoves++;
+  if(numberSolved()){
+    numberFinished=true;
+    renderNumberPuzzle();
+    document.getElementById("numberStatus").textContent="🎉 排列正确！数字华容道挑战成功！";
+    document.getElementById("numberMessage").textContent="🏆 太棒了，你完成了一局数字华容道！";
+    finishPuzzleRound();
+    updatePuzzleGateNotice();
+    return;
+  }
+  renderNumberPuzzle();
+}
+
+document.getElementById("numberNew").onclick=startNumberPuzzle;
+document.getElementById("numberRestart").onclick=()=>{
+  if(!puzzleUnlocked || !numberInitialBoard.length)return;
+  numberBoard=[...numberInitialBoard];
+  numberMoves=0;
+  numberFinished=false;
+  document.getElementById("numberStatus").textContent="已恢复本局初始布局，继续挑战吧！";
+  document.getElementById("numberMessage").textContent="";
+  renderNumberPuzzle();
+};
+document.getElementById("numberLevel").onchange=()=>{
+  if(puzzleUnlocked)startNumberPuzzle();
+};
+
 // ---------------- 初始化 ----------------
 startMath();
 startEnglish();
+updatePuzzleGateNotice();
 updateThemeOptions();
 
 </script>
